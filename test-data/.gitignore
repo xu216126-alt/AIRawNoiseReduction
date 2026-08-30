@@ -1,0 +1,23 @@
+# Real camera files and derived large artifacts stay on the local machine.
+*.ARW
+*.arw
+*.DNG
+*.dng
+*.TIF
+*.TIFF
+*.tif
+*.tiff
+*.JPG
+*.JPEG
+*.jpg
+*.jpeg
+*.PNG
+*.png
+*.npy
+*.npz
+*.raw
+*.bin
+# Keep directory layout and docs.
+!**/.gitkeep
+!**/README.md
+!.gitignore
