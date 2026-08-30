@@ -2,11 +2,9 @@
 
 A6700 专用模型版本目录（CORE_SPEC §12）。
 
-示例（尚未训练，不要放假权重）：
-
 ```text
-models/a6700/model-v001/
-models/a6700/model-v002/
+models/a6700/model-v001/   # Phase 2 第一版 tiny residual
+models/a6700/model-v002/   # 以后的版本；不要覆盖 v001
 ```
 
-Phase 0 不训练。权重文件应被 gitignore，旧版本必须保留以便 A/B。
+权重 `*.pt` 被 gitignore。旧版本必须保留以便 A/B。

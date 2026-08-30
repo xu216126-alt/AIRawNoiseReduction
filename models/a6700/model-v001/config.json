@@ -1,0 +1,11 @@
+{
+  "version": "model-v001",
+  "architecture": "TinyBayerResDenoiser",
+  "input": "packed_rggb_4ch",
+  "output": "packed_rggb_4ch",
+  "residual": "predict_noise_then_subtract",
+  "width": 16,
+  "depth": 3,
+  "in_channels": 4,
+  "notes": "Bayer domain only. Demosaic is preview-only, not a training input. Weights are not in git."
+}

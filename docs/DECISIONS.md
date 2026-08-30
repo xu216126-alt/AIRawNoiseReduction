@@ -112,3 +112,54 @@
 - 阶段：Phase 1
 - 决策：Phase 0 用户 Mac 读取验证已通过，本阶段只做 dataset pipeline。
 - 不做：训练、模型、Android UI、自写 decoder、完整编辑器、一次做完 Phase 2。
+
+## D011 — 进入 Phase 2，只做最小训练入口
+
+- 日期：2026-08-30
+- 阶段：Phase 2
+- 决策：在 Mac 上落地最小 Bayer denoiser 训练 / patch 推理 / 传统 baseline 对比。不进入 Android。
+- 理由：CORE_SPEC §14 Phase 2 验收是「Mac 上训练出第一个可见效果的 denoiser」并与传统 baseline 对比。Cloud 无 ARW/npy，脚本必须在用户 Mac 上可跑。
+- 成功标准（本阶段）：训得动 + val loss 下降 + 预览没有崩。**不是**产品画质。2 个场景会过拟合。
+- 不做：Android、tile 产品化、完整 U-Net、GAN/扩散、超分、RGB 先 demosaic 再训、云端、多品牌。
+
+## D012 — 4 通道 RGGB pack + 极小 residual CNN（model-v001）
+
+- 日期：2026-08-30
+- 阶段：Phase 2
+- 决策：
+  - 输入/输出：把 256×256 Bayer mosaic **pack 成 4×128×128**（R, G1, G2, B），保持相位。
+  - 不采用 1 通道 mosaic 卷积（容易混相位）；也不先 demosaic 成 RGB 再训。
+  - 学习：预测噪声，`denoised = input - noise`（residual learning）。
+  - 架构：`TinyBayerResDenoiser`，width=16、depth=3。先证明能训，不追求画质。
+  - 版本目录：`models/a6700/model-v001/`。权重 gitignore。新产品写 `model-v002/`，不覆盖 v001。
+- 理由：CORE_SPEC §6 要求 Bayer/RAW 输入、residual、轻量网络；M1 上短 epoch 必须数分钟到一两小时可跑完。
+
+## D013 — train/val 按场景划分，只用 leave-one-out
+
+- 日期：2026-08-30
+- 阶段：Phase 2
+- 决策：
+  - train：`scene02` 的 `*_loo_*` patch
+  - val：`scene03` 的 `*_loo_*` patch（跨场景，才能看过拟合）
+  - 排除：`scene01`（N=2，clean 太吵）、任何 `*cross-iso*` / `*__clean_iso*`
+  - 不要把同一场景 patch 随机打乱混进 val 当唯一划分
+- 理由：同场景随机划分会泄漏纹理，val 数字好看但没有泛化信息。cross-ISO 曝光/噪声模型不同，本阶段不进默认训练。
+
+## D014 — 引入 torch（桌面训练，不进 APK）（CORE_SPEC Rule 5）
+
+- 日期：2026-08-30
+- 阶段：Phase 2
+- 决策：`ml-lab/requirements.txt` 增加 `torch>=2.0.0`，不锁死过大版本，不引入 Lightning / wandb。
+- 为什么需要：CORE_SPEC §8 指定 PyTorch 做训练。
+- 为什么不用现有库：仓库内无训练实现；numpy/opencv 不能训练神经网络。
+- 对 APK size 的影响：**不进入 APK**。仅 `ml-lab/`。
+- License：BSD-style（PyTorch）。
+- 维护成本：一条 pip；轮子体积大（桌面可接受）。Mac M1 用 PyPI 轮子走 MPS；无 CUDA 则 CPU。
+- 设备：`MPS → CUDA → CPU`。
+
+## D015 — 部署转换 / Android 推迟到 Phase 3
+
+- 日期：2026-08-30
+- 阶段：Phase 2
+- 决策：本阶段不做 ONNX / TFLite / NNAPI / Android 推理。`scripts/infer_patch.py` 只做桌面 patch 级推理，供以后 A/B。
+- 复评时机：Phase 3，按目标机实测再选后端（CORE_SPEC §8 / Rule 10）。

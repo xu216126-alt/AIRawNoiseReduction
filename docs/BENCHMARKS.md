@@ -42,3 +42,46 @@
 - 已拍 ISO：100, 200, 640, 1600, 3200, 6400, 10000（无 12800）
 - 连拍：用户说明只有 ISO 3200 与 6400 有连拍，N 可能只有 2
 - 低 ISO 100/200：辅助参考，不是绝对 GT
+
+## Phase 2 — 训练 / 传统 baseline（待用户 Mac 填写）
+
+划分（见 D013）：train=`scene02` `*_loo_*`，val=`scene03` `*_loo_*`。排除 scene01 与 cross-iso。
+
+冒烟命令：
+
+```bash
+python scripts/train_denoise.py \
+  --train ml-lab/datasets/generated/scene02/patches \
+  --val ml-lab/datasets/generated/scene03/patches \
+  --epochs 2 --limit-patches 256
+```
+
+全量会慢，请先冒烟。
+
+| 项 | 冒烟 (--limit-patches 256) | 全量 | 备注 |
+|---|---|---|---|
+| 机器 | MacBook Air M1 | 同左 | Cloud 无真实 patch |
+| device | 待填（应为 mps） | | 无 MPS 则 cpu |
+| n_train / n_val | 待填 | scene02 ≈11520 / scene03 ≈11520 | 只计 loo |
+| epoch 时间 (s) | 待填 | 待填 | 日志里的 time= |
+| train L1 | 待填 | 待填 | |
+| val L1 / val MSE | 待填 | 待填 | 2 场景会过拟合 |
+
+同一批 val patch 对比（CORE_SPEC §16）。指标在**线性 Bayer [0,1]** 上，不是 RGB。
+
+```bash
+python scripts/compare_baseline.py \
+  --val ml-lab/datasets/generated/scene03/patches \
+  --ckpt models/a6700/model-v001/weights.pt \
+  --limit-patches 32
+```
+
+| Method | n | L1 | MSE | PSNR (dB) | 备注 |
+|---|---|---|---|---|---|
+| A. identity（原始 noisy） | 待填 | | | | 下限 |
+| B. gaussian packed σ=1（传统 baseline） | 待填 | | | | 分通道，不混 Bayer 相位 |
+| C. AI model-v001 | 待填 | | | | 无权重则先空着 |
+
+禁止填假数据。Cloud 仅用 mock 测通接口，不把 mock 数字写入本表。
+
+成功标准：训得动 + val loss 下降 + 预览不崩。**不是**产品画质。
