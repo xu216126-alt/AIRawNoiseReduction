@@ -1,0 +1,25 @@
+# Phase 0 — RAW read on Mac/local.
+rawpy>=0.19.0
+numpy>=1.24.0
+Pillow>=10.0.0
+exifread>=3.0.0
+
+# Phase 1 — Bayer-domain translation align (phase correlation / ECC).
+# Why needed: numpy has no image registration; rawpy only decodes, does not align bursts.
+# Why not an existing repo lib: none present. Do not hand-roll a correlator.
+# APK impact: none — desktop ml-lab only, not shipped in Android.
+# License: Apache-2.0 (opencv-python-headless). Headless avoids Qt/GUI deps.
+# Maintenance: mature, one extra pip line. See docs/DECISIONS.md D006.
+opencv-python-headless>=4.8.0
+
+# Phase 2 — Mac-side Bayer denoiser training (CORE_SPEC §8).
+# Why needed: must train a residual RAW denoiser; numpy/rawpy/opencv cannot do that.
+# Why not an existing repo lib: none present. Do not add Lightning / wandb / accelerate.
+# APK impact: none — desktop ml-lab only, not shipped in Android.
+# License: BSD-style (PyTorch).
+# Maintenance: one extra pip line; version floor only, no CUDA pin.
+# Mac M1: `pip install -r ml-lab/requirements.txt` gets an MPS-capable wheel from PyPI.
+# Linux CPU (Cloud/CI): prefer `pip install torch --index-url https://download.pytorch.org/whl/cpu`
+# Volume: the wheel is large (~100MB+). Acceptable for desktop training; do not vendor it.
+# See docs/DECISIONS.md D014.
+torch>=2.0.0

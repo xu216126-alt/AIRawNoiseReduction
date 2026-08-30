@@ -1,0 +1,15 @@
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.mlmodel
+*.bin
+*.params
+*.jpg
+*.jpeg
+*.png
+*.webp
+history.json
+compare.json
+metrics.json
+train.log
