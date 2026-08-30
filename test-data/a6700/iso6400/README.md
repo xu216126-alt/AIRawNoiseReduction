@@ -1,3 +1,3 @@
-# iso6400
+# iso6400（可选旧分层）
 
-放入 Sony A6700、ISO 6400 的 `.ARW`。真实文件已被 `test-data/.gitignore` 忽略。
+新数据请放到 `test-data/a6700/scene01/`，命名 `scene01_f01_iso6400.ARW`。

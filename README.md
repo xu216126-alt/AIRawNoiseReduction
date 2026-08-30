@@ -33,19 +33,21 @@
 
 ## 当前 Phase
 
-**Phase 0 — RAW 技术验证**（Mac / 本地读取 A6700 ARW）。不是 Android UI，不做训练。
+**Phase 1 — Dataset Pipeline**（组织 / 对齐 / 平均 / patch）。不是训练，不是 Android UI。
 
 清单与决策：`docs/TODO.md`、`docs/DECISIONS.md`、`docs/BENCHMARKS.md`。
 
-## Phase 0 最小入口
+## 最小入口
 
 ```bash
 pip install -r ml-lab/requirements.txt
-python scripts/read_arw.py --help
-python scripts/read_arw.py /path/to/A6700.ARW --json
+python scripts/read_arw.py test-data/a6700/scene01/scene01_f01_iso3200.ARW --json
+python scripts/list_raw_dataset.py test-data/a6700
+python scripts/build_pairs.py test-data/a6700 --out ml-lab/datasets/generated
+python scripts/build_patches.py ml-lab/datasets/generated --size 256 --out ml-lab/datasets/generated/patches
 ```
 
-把真实 ARW 放到 `test-data/a6700/iso3200|iso6400|iso12800/`（文件已被 gitignore）。没有文件时脚本会以非 0 退出并打印用法。
+把真实 ARW 放到 `test-data/a6700/scene01/`，命名 `scene01_f01_iso3200.ARW`（文件已被 gitignore）。没有文件时脚本会以非 0 退出并打印用法。
 
 ## 仓库结构
 

@@ -53,6 +53,61 @@
 ## D005 — 真实 ARW 不入库
 
 - 日期：2026-08-30
-- 阶段：Phase 0
-- 决策：`test-data/` 用 `.gitignore` 忽略 `*.ARW` 及大文件；目录只保留说明与 ISO 分层。
-- 理由：ARW 体积大、含拍摄信息；仓库几乎无代码阶段也不该提交真实底片。用户在 Mac 上将 A6700 文件放入对应 ISO 目录后本地验证。
+- 阶段：Phase 0（Phase 1 仍有效）
+- 决策：`test-data/` 用 `.gitignore` 忽略 `*.ARW` 及大文件；`ml-lab/datasets/generated/` 忽略 npy / 再生产物。
+- 理由：ARW 体积大、含拍摄信息；npy 成对 Bayer 也很大。用户在本机放置与 regenerate。
+- 目录（Phase 1 更新）：优先 `test-data/a6700/scene01/`，**不再强迫** `iso3200/` 子目录。旧 ISO 分层仍可被递归扫描命中。
+
+## D006 — Phase 1 对齐依赖 opencv-python-headless（CORE_SPEC Rule 5）
+
+- 日期：2026-08-30
+- 阶段：Phase 1
+- 决策：多帧平移估计使用 **opencv-python-headless** 的相位相关，失败再试 ECC（仅 translation）。
+- 为什么需要：同一 ISO 连拍必须在 Bayer/线性域对齐后才能平均；numpy / rawpy 都不提供配准。
+- 为什么不用现有库：仓库内无配准实现。禁止为 MVP 手写 correlator。
+- 为什么 headless：桌面批处理不需要 GUI/Qt，体积与依赖更小。
+- 对 APK size 的影响：**不进入 APK**。仅 `ml-lab/`。
+- License：Apache-2.0。
+- 维护成本：一个 pip 依赖；对齐失败则记录并跳过，不静默输出错位平均。
+- 约束：位移四舍五入到 **偶数 Bayer 像素**，避免 RGGB 相位被破坏。不做 demosaic 后再当 RAW。
+
+## D007 — 文件命名：`sceneXX_fYY_isoZZZZ.ARW`
+
+- 日期：2026-08-30
+- 阶段：Phase 1
+- 决策：扫描 `test-data/a6700/**/*.{ARW,arw}`，只把匹配
+  `scene01_f01_iso3200.ARW`（`{scene}_f{frame}_iso{iso}`）的文件编入分组。
+- 理由：用户已按此命名拍完 scene01；比相机默认 `DSC0xxxx.ARW` + ISO 子目录更适合多帧/多 ISO。
+- 未匹配文件名会列入 unmatched，不假装是某一组。
+
+## D008 — N=2 只做最小实验，不把平均当高质量 GT
+
+- 日期：2026-08-30
+- 阶段：Phase 1
+- 决策：
+  - N>=2 才对齐/平均；N=1 明确 skip（ISO 10000 等当前可能只有单帧）。
+  - 2 帧平均噪声大约只降 **√2 ≈ 1.4x**，**不是**高质量 GT。
+  - 禁止：把参与平均的帧再当 noisy、去配「含自己的平均图」（泄漏）。
+- 用户现状：ISO 3200 / 6400 大约各 2 帧连拍；ISO 10000 及其他可能单帧。
+- 建议：补拍到 **8+ 帧** 后再认真谈 clean reference。
+
+## D009 — 默认配对：leave-one-out + cross-ISO weak clean
+
+- 日期：2026-08-30
+- 阶段：Phase 1
+- 决策：默认写出两类 pair：
+  1. **leave-one-out**：noisy = f_i，clean = 仅其余帧的平均。N=2 时即 f01 vs f02（clean 仍是单帧，很吵）。
+  2. **cross-ISO**：某 ISO 的多帧平均当 **weak clean**；noisy 用**同一场景其他 ISO 的单帧**。
+- 低 ISO 100 / 200：只作辅助参考，**不能当绝对 GT**（曝光/噪声模型不同）。
+- 输出约定（`ml-lab/datasets/generated/`）：
+  - `manifest.json` + 每组 `group.json`
+  - `average.npy` / `ref.npy` / `pairs/*/noisy.npy|clean.npy|pair.json`
+  - 数值：float32，线性 `[0,1]` = `(raw - black) / (white - black)`
+  - 大文件 gitignore，不入库
+
+## D010 — 进入 Phase 1，仍不做训练 / Android
+
+- 日期：2026-08-30
+- 阶段：Phase 1
+- 决策：Phase 0 用户 Mac 读取验证已通过，本阶段只做 dataset pipeline。
+- 不做：训练、模型、Android UI、自写 decoder、完整编辑器、一次做完 Phase 2。

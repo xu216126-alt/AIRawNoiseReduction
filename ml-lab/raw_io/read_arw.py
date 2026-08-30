@@ -21,7 +21,8 @@ DECODER = "rawpy/LibRaw"
 USAGE_HINT = """用法:
   python scripts/read_arw.py <A6700.ARW> [--json] [--save-bayer out.npy] [--preview preview.jpg]
 
-将 Sony A6700 的 .ARW 放到 test-data/a6700/iso3200|iso6400|iso12800/ 后重试。
+将 Sony A6700 的 .ARW 放到 test-data/a6700/scene01/ 后重试。
+命名：scene01_f01_iso3200.ARW
 本入口在没有真实 ARW 时不会假装成功。
 依赖: pip install -r ml-lab/requirements.txt
 """
@@ -264,6 +265,23 @@ def _import_rawpy():
     return rawpy
 
 
+def load_bayer_and_metadata(path: Path) -> tuple[Any, dict[str, Any]]:
+    """Read visible Bayer + structured metadata. Not a custom decoder."""
+    rawpy = _import_rawpy()
+    if rawpy is None:
+        raise RuntimeError("rawpy 未安装。请执行: pip install -r ml-lab/requirements.txt")
+    raw = rawpy.imread(str(path))
+    try:
+        exif = read_exif_fields(path)
+        meta = extract_metadata(raw, path, exif=exif)
+        bayer = raw.raw_image_visible.copy()
+        meta["bayer_dtype"] = str(bayer.dtype)
+        meta["bayer_shape"] = [int(bayer.shape[0]), int(bayer.shape[1])]
+        return bayer, meta
+    finally:
+        raw.close()
+
+
 def run_read(path: Path, save_bayer: Path | None, preview: Path | None, as_json: bool) -> int:
     rawpy = _import_rawpy()
     if rawpy is None:
@@ -327,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
     path = Path(args.arw_path)
     if not path.is_file():
         print(f"错误：文件不存在: {path}", file=sys.stderr)
-        print("将 Sony A6700 的 .ARW 放到 test-data/a6700/iso3200|iso6400|iso12800/ 后重试。", file=sys.stderr)
+        print("将 Sony A6700 的 .ARW 放到 test-data/a6700/scene01/（命名 scene01_f01_iso3200.ARW）后重试。", file=sys.stderr)
         return 1
 
     save_bayer = Path(args.save_bayer) if args.save_bayer else None

@@ -1,3 +1,3 @@
-# iso12800
+# iso12800（可选）
 
-放入 Sony A6700、ISO 12800 的 `.ARW`。真实文件已被 `test-data/.gitignore` 忽略。
+用户当前 scene01 **尚未**拍摄 ISO 12800。新数据请用 `sceneXX_fYY_iso12800.ARW` 放在对应 scene 目录。
