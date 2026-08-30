@@ -156,6 +156,7 @@
 - License：BSD-style（PyTorch）。
 - 维护成本：一条 pip；轮子体积大（桌面可接受）。Mac M1 用 PyPI 轮子走 MPS；无 CUDA 则 CPU。
 - 设备：`MPS → CUDA → CPU`。
+- 验证（Cloud Agent Linux，2026-08-30）：`pip install torch --index-url https://download.pytorch.org/whl/cpu` 得到 torch 2.13.0+cpu；`python -m unittest discover -s ml-lab -p "test_*.py"` **57 tests OK**（mock 256×256 Bayer、只收 `*_loo_*`、排除 cross-iso/scene01、limit-patches、1 epoch 训练环、infer、传统高斯对比）。无真实 patch，不把 mock 数字写入 BENCHMARKS。
 
 ## D015 — 部署转换 / Android 推迟到 Phase 3
 
