@@ -69,7 +69,8 @@
 - 对 APK size 的影响：**不进入 APK**。仅 `ml-lab/`。
 - License：Apache-2.0。
 - 维护成本：一个 pip 依赖；对齐失败则记录并跳过，不静默输出错位平均。
-- 约束：位移四舍五入到 **偶数 Bayer 像素**，避免 RGGB 相位被破坏。不做 demosaic 后再当 RAW。
+- 约束：位移四舍五入到 **偶数 Bayer 像素**，避免 RGGB 相位被破坏。不做 demosaic 后再当 RAW。相位相关使用 Hanning 窗。
+- 验证（Cloud Agent Linux，2026-08-30）：`opencv-python-headless` 5.0.0.93 安装成功；`python -m unittest discover -s ml-lab -p "test_*.py"` 39 tests OK（mock Bayer / 假文件名，无真实 ARW）。
 
 ## D007 — 文件命名：`sceneXX_fYY_isoZZZZ.ARW`
 

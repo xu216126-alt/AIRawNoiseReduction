@@ -17,11 +17,16 @@ from preprocessing.bayer import crop_even, snap_even, to_linear  # noqa: E402
 from preprocessing.pairs import leave_one_out_pairs  # noqa: E402
 
 
-def _textured_bayer(height: int = 64, width: int = 80) -> np.ndarray:
-    y, x = np.mgrid[0:height, 0:width]
-    base = 0.25 + 0.35 * (x / width) + 0.2 * (y / height)
-    base = base + 0.15 * np.sin(x / 3.0) * np.cos(y / 4.0)
-    return base.astype(np.float32)
+def _textured_bayer(height: int = 64, width: int = 80, seed: int = 0) -> np.ndarray:
+    """Spatially unique texture; smooth ramps are a bad registration target."""
+    rng = np.random.default_rng(seed)
+    img = rng.normal(0.5, 0.12, size=(height, width)).astype(np.float32)
+    for _ in range(12):
+        cy = int(rng.integers(10, height - 10))
+        cx = int(rng.integers(10, width - 10))
+        yy, xx = np.ogrid[:height, :width]
+        img += 0.45 * np.exp(-((yy - cy) ** 2 + (xx - cx) ** 2) / 12.0)
+    return np.clip(img, 0.0, 1.0).astype(np.float32)
 
 
 def _opencv_available() -> bool:

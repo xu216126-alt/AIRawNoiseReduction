@@ -53,9 +53,12 @@ def _normalize_luma(luma: np.ndarray) -> np.ndarray:
 
 def _phase_shift(ref_luma: np.ndarray, src_luma: np.ndarray) -> tuple[float, float, float]:
     cv2 = _import_cv2()
+    height, width = ref_luma.shape[:2]
+    window = cv2.createHanningWindow((width, height), cv2.CV_32F)
     shift, response = cv2.phaseCorrelate(
         np.ascontiguousarray(ref_luma, dtype=np.float32),
         np.ascontiguousarray(src_luma, dtype=np.float32),
+        window,
     )
     # OpenCV returns (dx, dy) of src relative to ref, in luma pixels.
     dx, dy = float(shift[0]), float(shift[1])

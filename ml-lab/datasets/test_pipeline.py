@@ -31,21 +31,27 @@ except ImportError:
 
 def _textured(height: int = 64, width: int = 80, seed: int = 0) -> np.ndarray:
     rng = np.random.default_rng(seed)
-    y, x = np.mgrid[0:height, 0:width]
-    base = 4000 + 2000 * (x / width) + 1000 * (y / height)
-    base = base + 400 * np.sin(x / 3.0) * np.cos(y / 4.0)
-    base = base + rng.normal(0, 8, size=base.shape)
-    return np.clip(base, 512, 16000).astype(np.uint16)
+    img = rng.normal(6000, 400, size=(height, width))
+    for _ in range(12):
+        cy = int(rng.integers(10, height - 10))
+        cx = int(rng.integers(10, width - 10))
+        yy, xx = np.ogrid[:height, :width]
+        img += 2500 * np.exp(-((yy - cy) ** 2 + (xx - cx) ** 2) / 12.0)
+    return np.clip(img, 512, 16000).astype(np.uint16)
 
 
 def fake_loader(path: Path):
     parsed = parse_raw_filename(path.name)
     assert parsed is not None
-    base = _textured(seed=parsed.iso)
+    # Same scene structure across ISO; noise scale follows ISO.
+    base = _textured(seed=1)
     if parsed.frame_index == 2:
         shifted = np.zeros_like(base)
         shifted[2:, 4:] = base[:-2, :-4]
         base = shifted
+    rng = np.random.default_rng(parsed.iso * 100 + parsed.frame_index)
+    sigma = 40.0 + parsed.iso / 40.0
+    base = np.clip(base.astype(np.float32) + rng.normal(0, sigma, base.shape), 512, 16000).astype(np.uint16)
     meta = {
         "black_level": [512, 512, 512, 512],
         "white_level": 16380,
@@ -77,6 +83,8 @@ class PipelineTests(unittest.TestCase):
 
             by_iso = {g["iso"]: g for g in manifest["groups"]}
             self.assertEqual(by_iso[3200]["status"], "ok")
+            shifts = by_iso[3200]["align"]
+            self.assertEqual((shifts[1]["dy"], shifts[1]["dx"]), (-2, -4))
             self.assertEqual(by_iso[10000]["status"], "skipped")
             self.assertEqual(by_iso[10000]["skip_reason"], "n_lt_2")
             self.assertEqual(by_iso[100]["status"], "skipped")
