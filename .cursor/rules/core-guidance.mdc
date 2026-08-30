@@ -1,0 +1,17 @@
+---
+description: RAW AI Mobile 核心开发约束，开始任何代码任务前必须遵守
+alwaysApply: true
+---
+
+# RAW AI Mobile — 核心指导
+
+开始任何代码任务前，必须先阅读：
+
+- `docs/CORE_SPEC.md`（最高级产品与技术约束）
+- `docs/AI_CODING_AGENT_INSTRUCTIONS.md`（Coding Agent 工作规则）
+
+并遵循仓库根目录 `README.md` 中的启动说明。
+
+当前目标只有：Sony A6700 ARW → Android 本地 AI RAW 降噪 → TIFF/JPEG。
+
+不要扩大 MVP，不要做完整 Lightroom、多品牌、iOS 或云端。
