@@ -1,0 +1,5 @@
+# Phase 0 only — RAW read on Mac/local. Do not add training stacks here.
+rawpy>=0.19.0
+numpy>=1.24.0
+Pillow>=10.0.0
+exifread>=3.0.0
