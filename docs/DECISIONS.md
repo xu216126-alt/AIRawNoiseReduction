@@ -32,6 +32,7 @@
 - 依赖边界：`rawpy`、`numpy`；预览用 `Pillow`。不引入 PyTorch / OpenCV / 训练栈。
 - ISO / orientation：rawpy 对 EXIF 暴露不稳定。用可选的纯 Python 库 `exifread`（BSD）补 ISO、orientation、时间戳；缺失时字段为 `null`，不假装读到。
 - 回退：若某环境 `pip install rawpy` 失败，保留纯 Python CLI 入口与 `requirements.txt`，打印安装说明并以非 0 退出。不改为手写 decoder。
+- 验证（Cloud Agent Linux，2026-08-30）：`pip install -r ml-lab/requirements.txt` 成功，得到 rawpy 0.27.0；`import rawpy` 成功。无真实 A6700 ARW，故未做正向读取；无路径 / 假文件均以非 0 退出。
 
 ## D003 — 暂缓 Android UI 与 App 工程
 

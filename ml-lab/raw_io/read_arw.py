@@ -322,13 +322,12 @@ def main(argv: list[str] | None = None) -> int:
     if not args.arw_path:
         parser.print_help(sys.stderr)
         print("\n错误：未提供 ARW 文件路径。本实验不会假装成功。", file=sys.stderr)
-        print(USAGE_HINT, file=sys.stderr)
         return 2
 
     path = Path(args.arw_path)
     if not path.is_file():
         print(f"错误：文件不存在: {path}", file=sys.stderr)
-        print(USAGE_HINT, file=sys.stderr)
+        print("将 Sony A6700 的 .ARW 放到 test-data/a6700/iso3200|iso6400|iso12800/ 后重试。", file=sys.stderr)
         return 1
 
     save_bayer = Path(args.save_bayer) if args.save_bayer else None

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -108,6 +109,20 @@ class CliTests(unittest.TestCase):
         )
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("文件不存在", proc.stderr)
+
+    def test_non_raw_file_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp) / "fake.ARW"
+            fake.write_text("not-an-arw", encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT), str(fake)],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertTrue("无法读取" in proc.stderr or "未安装 rawpy" in proc.stderr)
 
 
 if __name__ == "__main__":

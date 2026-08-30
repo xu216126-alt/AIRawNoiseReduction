@@ -7,9 +7,9 @@
 
 | 项 | 值 |
 |---|---|
-| 机器 | （例：MacBook Air M1 / Cloud Agent Linux） |
-| OS / Python | |
-| rawpy / LibRaw | |
+| 机器 | Cloud Agent Linux（无真实 ARW）；用户侧应为 MacBook Air M1 |
+| OS / Python | Linux / Python 3.12.3（本环境） |
+| rawpy / LibRaw | rawpy 0.27.0 已在本环境安装成功；正向读取待真实 ARW |
 | 测量命令 | `python scripts/read_arw.py <file.ARW> --json` |
 
 ## Phase 0 — ARW 读取
